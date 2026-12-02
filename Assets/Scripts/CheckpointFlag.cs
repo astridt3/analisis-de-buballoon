@@ -15,7 +15,6 @@ public class CheckpointFlag : MonoBehaviour
 
     public int CheckpointId => checkpointId;
 
-
     private void Awake()
     {
         spriteRenderer = GetComponent<SpriteRenderer>();
@@ -32,11 +31,13 @@ public class CheckpointFlag : MonoBehaviour
     private IEnumerator PlayFlagAnimation()
     {
         animating = true;
+
         for (int i = 0; i < popFrames.Count; i++)
         {
             spriteRenderer.sprite = popFrames[i];
             yield return new WaitForSeconds(frameRate);
         }
+
         StartCoroutine(LoopLuego());
     }
 

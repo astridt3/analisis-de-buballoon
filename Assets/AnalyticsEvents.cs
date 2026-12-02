@@ -503,4 +503,34 @@ public class LevelRunEndedEvent : Event
     {
         set { SetParameter("lives_remaining", value); }
     }
+
+    public class RunSectionCompletedEvent : Event
+    {
+        public RunSectionCompletedEvent() : base("RunSectionCompleted") { }
+
+        public string RunId
+        {
+            set { SetParameter("run_id", value); }
+        }
+
+        public string SectionId
+        {
+            set { SetParameter("section_id", value); }
+        }
+
+        public float DurationSeconds
+        {
+            set { SetParameter("duration_seconds", value); }
+        }
+
+        public string EntryCheckpointId
+        {
+            set { SetParameter("entry_checkpoint_id", value); }
+        }
+
+        public string ExitCheckpointId
+        {
+            set { SetParameter("exit_checkpoint_id", value); }
+        }
+    }
 }

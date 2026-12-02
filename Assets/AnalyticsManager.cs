@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Unity.Services.Analytics;
 using Unity.Services.Core;
 using UnityEngine;
+using static LevelRunEndedEvent;
 
 public class AnalyticsManager : MonoBehaviour
 {
@@ -18,6 +19,9 @@ public class AnalyticsManager : MonoBehaviour
     private float attemptStartTime;
     private float sectorStartTime;
     private bool attemptTimerStarted;
+
+    private float runSectionStartTime;
+    private int nextRunSectionIndex;
 
     private bool sector1Recorded;
     private bool sector2Recorded;
@@ -181,6 +185,7 @@ public class AnalyticsManager : MonoBehaviour
             Used = used
         };
 
+        Debug.Log("Registrando evento HookActivated en Unity Analytics");
         AnalyticsService.Instance.RecordEvent(evt);
     }
 
@@ -308,6 +313,9 @@ public class AnalyticsManager : MonoBehaviour
         attemptStartTime = Time.time;
         sectorStartTime = Time.time;
         attemptTimerStarted = true;
+
+        runSectionStartTime = Time.time;
+        nextRunSectionIndex = 0;
 
         sector1Recorded = false;
         sector2Recorded = false;
@@ -508,6 +516,48 @@ public class AnalyticsManager : MonoBehaviour
         AnalyticsService.Instance.RecordEvent(evt);
 
         Debug.Log($"Partida finalizada: {endReason} | {duration:F2} segundos");
+    }
+
+    //Tiempo por checkpoints
+    public void RegisterRunSectionCompleted(
+     string sectionId,
+     string entryCheckpointId,
+     string exitCheckpointId)
+    {
+        if (!attemptTimerStarted || runEnded)
+            return;
+
+        string[] sections =
+        {
+        "start_to_cp1",
+        "cp1_to_cp2",
+        "cp2_to_goal"
+    };
+
+        if (nextRunSectionIndex >= sections.Length)
+            return;
+
+        // Evita registrar sectores fuera de orden.
+        if (sectionId != sections[nextRunSectionIndex])
+            return;
+
+        float duration = Time.time - runSectionStartTime;
+
+        RunSectionCompletedEvent evt = new RunSectionCompletedEvent
+        {
+            RunId = currentRunId,
+            SectionId = sectionId,
+            DurationSeconds = duration,
+            EntryCheckpointId = entryCheckpointId,
+            ExitCheckpointId = exitCheckpointId
+        };
+
+        AnalyticsService.Instance.RecordEvent(evt);
+
+        Debug.Log($"RunSectionCompleted: {sectionId} - {duration:F2} segundos");
+
+        runSectionStartTime = Time.time;
+        nextRunSectionIndex++;
     }
 
     public void RegisterSectionReached(string sectionId)

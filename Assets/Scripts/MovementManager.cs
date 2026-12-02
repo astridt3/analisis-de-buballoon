@@ -106,7 +106,6 @@ public class MovementManager : MonoBehaviour
                     jumpHeight = 7;
                     anima.SetBool("Jumping", true);
                     Jump();
-                    Debug.Log("salto flaco");
                     jumpSound();
                 }
 
@@ -117,7 +116,6 @@ public class MovementManager : MonoBehaviour
                     rb.velocity = Vector2.zero;
                     rb.AddForce(Vector2.up * jumpHeight, ForceMode2D.Impulse);
                     timesPressed++;
-                    Debug.Log("salta gordito");
                     jumpSound();
                     if(characterBehaviour.isGrounded == false)
                     {

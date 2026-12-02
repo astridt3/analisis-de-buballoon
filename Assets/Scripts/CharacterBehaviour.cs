@@ -71,7 +71,9 @@ public class CharacterBehaviour : MonoBehaviour
         if (!checkpoint1Reached && !checkpoint1Skipped && playerX > checkpoint1.transform.position.x + skipDetectionOffset)
         {
             checkpoint1Skipped = true;
-
+            AnalyticsManager.instance.RegisterRunSectionCompleted(
+            "start_to_cp1", "start", "cp1"
+        );
             AnalyticsManager.instance.RegisterCheckpointSkipped(1, 2, transform.position);
 
             Debug.Log("Checkpoint 1 omitido");
@@ -81,7 +83,9 @@ public class CharacterBehaviour : MonoBehaviour
         if (!checkpoint2Reached && !checkpoint2Skipped && playerX > checkpoint2.transform.position.x + skipDetectionOffset)
         {
             checkpoint2Skipped = true;
-
+            AnalyticsManager.instance.RegisterRunSectionCompleted(
+            "cp1_to_cp2", "cp1", "cp2"
+        );
             AnalyticsManager.instance.RegisterCheckpointSkipped(2, 0, transform.position);
 
             Debug.Log("Checkpoint 2 omitido");
@@ -92,7 +96,6 @@ public class CharacterBehaviour : MonoBehaviour
     {
         if (collision.gameObject.CompareTag("Ground") || collision.gameObject.CompareTag("Cloud"))
         {
-            Debug.Log("colision");
             isGrounded = true;
             anima.SetBool("Jumping", false);
             lastGroundPosition = transform.position;
@@ -153,6 +156,11 @@ public class CharacterBehaviour : MonoBehaviour
         if (collision.gameObject.CompareTag("Exit") && !levelFinished)
         {
             levelFinished = true;
+            AnalyticsManager.instance.RegisterRunSectionCompleted(
+        "cp2_to_goal",
+        "cp2",
+        "goal"
+    );
 
             AnalyticsManager.instance.RegisterSectorCompleted(3);
             AnalyticsManager.instance.EndLevelAttempt("completed", transform.position, GetCurrentSectionId(), Mathf.RoundToInt(healthManager.currentHealth));
@@ -186,7 +194,6 @@ public class CharacterBehaviour : MonoBehaviour
                 movementManager.bubbleMode = false;
                 anima.SetBool("Gording", false);
                 anima.SetBool("Skinny", true);
-                Debug.Log("Modo gordo desactivado al aterrizar");
             }
         }
     }
@@ -266,6 +273,12 @@ public class CharacterBehaviour : MonoBehaviour
 
                 checkpoint1Reached = true;
 
+                AnalyticsManager.instance.RegisterRunSectionCompleted(
+        "start_to_cp1",
+        "start",
+        "cp1"
+    );
+
                 AnalyticsManager.instance.RegisterCheckpointReached(1, "start_to_cp1");
 
                 AnalyticsManager.instance.RegisterSectorCompleted(1);
@@ -277,6 +290,12 @@ public class CharacterBehaviour : MonoBehaviour
                 if (checkpoint2Reached) return;
 
                 checkpoint2Reached = true;
+
+                AnalyticsManager.instance.RegisterRunSectionCompleted(
+       "cp1_to_cp2",
+       "cp1",
+       "cp2"
+   );
 
                 AnalyticsManager.instance.RegisterCheckpointReached(2, "cp1_to_cp2");
 
