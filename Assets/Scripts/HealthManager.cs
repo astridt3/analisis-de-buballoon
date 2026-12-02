@@ -13,7 +13,7 @@ public class HealthManager : MonoBehaviour
     [SerializeField] private AudioClip hurt1;
     [SerializeField] private AudioClip hurt2;
     private CharacterBehaviour character;
-
+    private bool gameOverRegistered = false;
     private string lastDamageCause;
 
     void Start()
@@ -64,9 +64,6 @@ public class HealthManager : MonoBehaviour
     {
         try
         {
-            int livesRemaining = Mathf.Max(0, 2 - respawnCount);
-
-            AnalyticsManager.instance.RegisterPlayerDeath(lastDamageCause, character.GetCurrentSectionId(), character.transform.position, livesRemaining);
             AnalyticsManager.instance.RegisterPlayersMaxTime(character.transform.position);
         }
         catch (Exception e)
@@ -74,12 +71,41 @@ public class HealthManager : MonoBehaviour
             Debug.LogException(e);
         }
 
+        //Se agotaron todas las vidas
         if (respawnCount >= 2)
         {
-            AnalyticsManager.instance.EndLevelAttempt("defeated", character.transform.position, character.GetCurrentSectionId(), Mathf.RoundToInt(currentHealth));
+            if (gameOverRegistered)
+                return;
+
+            gameOverRegistered = true;
 
             Time.timeScale = 0;
             derrota.SetActive(true);
+
+            //PlayerDied se registra solo acá.
+            try
+            {
+                int livesRemaining = 0;
+
+                AnalyticsManager.instance.RegisterPlayerDeath(
+                    lastDamageCause,
+                    character.GetCurrentSectionId(),
+                    character.transform.position,
+                    livesRemaining
+                );
+            }
+            catch (Exception e)
+            {
+                Debug.LogException(e);
+            }
+
+            AnalyticsManager.instance.EndLevelAttempt(
+                "defeated",
+                character.transform.position,
+                character.GetCurrentSectionId(),
+                Mathf.RoundToInt(currentHealth)
+            );
+
             Debug.Log("Jugador ha muerto definitivamente");
             return;
         }
@@ -88,8 +114,12 @@ public class HealthManager : MonoBehaviour
 
         try
         {
-            AnalyticsManager.instance.RegisterLifeLost(lastDamageCause, character.GetCurrentSectionId(), character.transform.position, 
-                Mathf.Max(0, 2 - respawnCount));
+            AnalyticsManager.instance.RegisterLifeLost(
+                lastDamageCause,
+                character.GetCurrentSectionId(),
+                character.transform.position,
+                Mathf.Max(0, 2 - respawnCount)
+            );
         }
         catch (Exception e)
         {
