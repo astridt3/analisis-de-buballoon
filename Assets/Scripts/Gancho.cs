@@ -51,7 +51,7 @@ public class Gancho : MonoBehaviour
             {
                 targetPoint = closest.position;
 
-                currentHookPoint = closest.GetComponent<HookPoint>();
+                currentHookPoint = closest.GetComponentInParent<HookPoint>();
 
                 if (currentHookPoint == null)
                 {
@@ -74,13 +74,22 @@ public class Gancho : MonoBehaviour
                 _distanceJoint.enableCollision = true;
 
                 // Analytics: gancho utilizado correctamente.
-                try
+                if (AnalyticsManager.instance != null)
                 {
-                    AnalyticsManager.instance.RegisterHookActivated(currentHookPoint.HookId, currentHookPoint.SectionId, "success", true);
+                    Debug.Log("Intentando registrar HookActivated...");
+
+                    AnalyticsManager.instance.RegisterHookActivated(
+                        currentHookPoint.HookId,
+                        currentHookPoint.SectionId,
+                        "success",
+                        true
+                    );
+
+                    Debug.Log("HookActivated enviado a AnalyticsManager");
                 }
-                catch (Exception e)
+                else
                 {
-                    Debug.LogException(e);
+                    Debug.LogError("AnalyticsManager.instance es NULL");
                 }
             }
         }
